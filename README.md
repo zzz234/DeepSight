@@ -33,3 +33,69 @@ Due to privacy and confidentiality considerations, the original webcam recording
 As a result, some parts of the data preprocessing and model training pipeline may not be fully reproducible without the original dataset.
 
 The repository is intended to demonstrate the project's methodology, implementation, and technical workflow while protecting participants' personal data.
+
+
+## Project Structure
+
+The repository contains data preprocessing and model experimentation notebooks, alongside a Streamlit-based real-time monitoring prototype.
+
+```text
+DeepSight/
+├── README.md
+│
+├── Data_preprocessing/
+│   └── data_preprocess.ipynb                    # Video preprocessing, frame extraction and dataset splitting
+│
+├── Data_training and Evaluation/
+│   └── DeepSight_model_training_and_evaluation.ipynb
+│       # CNN training, model comparison, evaluation and MiDaS calibration
+│
+└── GUI/
+    └── DeepSight GUI/
+        ├── app.py                              # CNN-based monitoring interface
+        ├── app_midas.py                        # Monitoring with MiDaS distance estimation
+        ├── app_midas_demo.py                   # Demo mode with accelerated break reminders
+        ├── requirement.txt                     # Python dependencies
+        │
+        ├── config/
+        │   └── distance_config.json           # Distance calibration parameters and thresholds
+        │
+        ├── models/
+        │   ├── blink_model.py                  # Blink-status classification
+        │   ├── distance_model.py               # CNN-based viewing-distance classification
+        │   ├── distance_model_midas.py         # Distance classification with MiDaS estimation
+        │   └── eyelevel_model.py               # Eye-level classification
+        │
+        ├── utils/
+        │   └── risk_calculator.py              # Rule-based risk scoring
+        │
+        └── weights/
+            ├── best_blink_mobilenet_v2.pth     # Blink model checkpoint
+            ├── best_distance_resnet18.pth      # Distance model checkpoint
+            └── best_eyelevel_mobilenet_v2.pth  # Eye-level model checkpoint
+```
+
+## Results & Limitations
+
+### Model Performance
+
+Three transfer learning architectures (ResNet18, MobileNetV2, and EfficientNet-B0) were evaluated across three classification tasks. The best-performing model was selected for each task based on F1-score.
+
+| Classification Task | Selected Model | Test Accuracy | Test F1-Score |
+|---|---|---|---|
+| Viewing Distance | EfficientNet-B0 | 70.61% | 0.7097 |
+| Eye Level | EfficientNet-B0 | 56.80% | 0.5608 |
+| Blink Behaviour | ResNet18 | 62.86% | 0.6096 |
+
+The viewing distance classifier achieved the strongest performance, while blink classification remained challenging due to the temporal nature of blinking and the use of single image frames.
+
+### Limitations
+
+- **Limited dataset:** The dataset contained 80 videos from 10 participants, which may limit generalisation to different users and environments.
+- **Blink classification:** Single-frame CNN models cannot fully capture temporal blinking patterns.
+- **Eye-level classification:** Subtle differences in head positioning make classification challenging.
+- **Distance estimation:** MiDaS provides approximate distance estimates rather than precise physical measurements.
+- **Real-world evaluation:** Further testing is needed across different cameras, lighting conditions and user environments.
+
+Future improvements could include collecting a larger and more diverse dataset, exploring temporal models such as CNN-LSTM or 3D CNN, and improving depth estimation calibration.
+  
