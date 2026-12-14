@@ -1,0 +1,6 @@
+{
+  "coef": -0.08437235028806087,
+  "intercept": 144.1858106689304,
+  "too_close_threshold": 50,
+  "too_far_threshold": 70
+}
