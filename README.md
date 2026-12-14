@@ -1,101 +1,123 @@
 # DeepSight — Screen Fatigue Risk Monitor
 
-*An academic team project developed for 42028 Deep Learning and Convolutional Neural Network at the University of Technology Sydney (UTS).*
+*An academic team project for 42028 Deep Learning and Convolutional Neural Network at the University of Technology Sydney (UTS).*
 
-## Project Overview
+## Overview
 
-DeepSight is a webcam-based screen fatigue risk monitoring system designed to help users become more aware of potentially unhealthy screen habits.
+DeepSight is a webcam-based prototype that explores viewing distance, eye-level positioning, blink status and screen time. It combines CNN classifiers with a Streamlit interface to present monitoring outputs, rule-based risk indicators and break reminders.
 
-The system combines **computer vision, CNN-based deep learning, and real-time monitoring** to analyse four factors: viewing distance, eye-level positioning, blink behaviour, and screen time.
-
-The project evaluated three transfer learning architectures — **ResNet18, MobileNetV2, and EfficientNet-B0** — using a self-collected dataset of 80 videos from 10 participants. The selected models were integrated into a **Streamlit interface** that provides real-time monitoring, risk indicators, and behavioural reminders.
+The team compared **ResNet18, MobileNetV2 and EfficientNet-B0** using a self-collected dataset of **80 videos from 10 participants**.
 
 ## My Contribution
 
-I contributed to dataset collection, data preprocessing, system workflow design, documentation, and team coordination.
+- Recorded standardised video sessions for 4 of the 10 participants.
+- Developed the preprocessing pipeline using **Python, OpenCV and pandas**, including video verification, metadata extraction, frame extraction and labelling.
+- Implemented participant-based dataset splitting to reduce potential data leakage.
+- Designed the system workflow diagram and contributed to documentation, presentation preparation and team coordination.
 
-My responsibilities included:
-
-- Recording video sessions for 4 of the 10 participants using a standardised protocol.
-- Developing the data preprocessing pipeline using **Python, OpenCV, and pandas**, including video verification, metadata extraction, frame extraction, and label assignment.
-- Implementing participant-based dataset splitting to reduce potential data leakage.
-- Designing the overall system workflow diagram.
-- Contributing to the project report, presentation preparation, and group discussions.
-
-## Repository Overview
-
-This repository presents the DeepSight team project, including its implementation, model evaluation, and supporting documentation.
-
-## Data Availability & Privacy
-
-Due to privacy and confidentiality considerations, the original webcam recordings collected from participants have not been uploaded to this repository.
-
-As a result, some parts of the data preprocessing and model training pipeline may not be fully reproducible without the original dataset.
-
-The repository is intended to demonstrate the project's methodology, implementation, and technical workflow while protecting participants' personal data.
-
+This repository contains the integrated team implementation.
 
 ## Project Structure
 
-The repository contains data preprocessing and model experimentation notebooks, alongside a Streamlit-based real-time monitoring prototype.
-
 ```text
 DeepSight/
-├── README.md
-│
 ├── Data_preprocessing/
-│   └── data_preprocess.ipynb                    # Video preprocessing, frame extraction and dataset splitting
-│
+│   └── data_preprocess.ipynb
 ├── Data_training and Evaluation/
 │   └── DeepSight_model_training_and_evaluation.ipynb
-│       # CNN training, model comparison, evaluation and MiDaS calibration
-│
 └── GUI/
     └── DeepSight GUI/
-        ├── app.py                              # CNN-based monitoring interface
-        ├── app_midas.py                        # Monitoring with MiDaS distance estimation
-        ├── app_midas_demo.py                   # Demo mode with accelerated break reminders
-        ├── requirement.txt                     # Python dependencies
-        │
-        ├── config/
-        │   └── distance_config.json           # Distance calibration parameters and thresholds
-        │
-        ├── models/
-        │   ├── blink_model.py                  # Blink-status classification
-        │   ├── distance_model.py               # CNN-based viewing-distance classification
-        │   ├── distance_model_midas.py         # Distance classification with MiDaS estimation
-        │   └── eyelevel_model.py               # Eye-level classification
-        │
-        ├── utils/
-        │   └── risk_calculator.py              # Rule-based risk scoring
-        │
-        └── weights/
-            ├── best_blink_mobilenet_v2.pth     # Blink model checkpoint
-            ├── best_distance_resnet18.pth      # Distance model checkpoint
-            └── best_eyelevel_mobilenet_v2.pth  # Eye-level model checkpoint
+        ├── app.py                 # Standard monitoring
+        ├── app_midas.py           # Adds approximate distance estimation
+        ├── app_midas_demo.py      # Continuous presentation mode
+        ├── requirement.txt
+        ├── models/                # Classifier and depth-estimation modules
+        ├── weights/               # GUI model checkpoints
+        ├── config/                # Distance calibration parameters
+        └── utils/                 # Rule-based risk scoring
 ```
+
+## GUI Models
+
+| Task | Model | Checkpoint |
+|---|---|---|
+| Viewing distance | ResNet18 | `best_distance_resnet18.pth` |
+| Eye level | MobileNetV2 | `best_eyelevel_mobilenet_v2.pth` |
+| Blink status | MobileNetV2 | `best_blink_mobilenet_v2.pth` |
+| Auxiliary depth estimation | MiDaS_small | Loaded via PyTorch Hub |
+
+MiDaS is included only in the MiDaS-enabled versions. It provides approximate calibrated distances; ResNet18 determines the distance classification. Overall risk scores are calculated using predefined rules, not a separate trained model.
+
+**Post-report development:** The team refined the GUI after report submission. Its model configuration differs from the report's experiments, so the reported results do not represent the final GUI's performance.
+
+## Setup
+
+A local webcam, Python and Git are required. Run:
+
+```bash
+git clone https://github.com/zzz234/DeepSight.git
+cd "DeepSight/GUI/DeepSight GUI"
+python3 -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+```powershell
+# Windows PowerShell (use `py` instead of `python3` above)
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirement.txt
+# Additional dependencies for MiDaS-enabled versions:
+python -m pip install timm einops
+```
+
+Keep the supplied `weights/` and `config/` folders intact. Internet access is required for initial model downloads. Package versions are not pinned, and installation in a fresh environment has not yet been independently verified.
+
+## Usage
+
+From `GUI/DeepSight GUI/`, launch **one** of these entry points:
+
+```bash
+# Standard monitoring
+python -m streamlit run app.py
+
+# With MiDaS distance estimation
+python -m streamlit run app_midas.py
+
+# Continuous demo: 1-second predictions and a 1-minute break reminder
+python -m streamlit run app_midas_demo.py
+```
+
+Open the URL printed in the terminal, grant camera access if prompted, and click **Start monitoring**. Press **Ctrl+C** in the terminal to shut down.
+
+The GUI accesses the Python host's webcam through OpenCV (`camera index 0`); it is intended for local use. If the camera is unavailable, check operating-system permissions and close other applications using it.
 
 ## Results & Limitations
 
-### Model Performance
+The original study reported the following experimental results:
 
-Three transfer learning architectures (ResNet18, MobileNetV2, and EfficientNet-B0) were evaluated across three classification tasks. The best-performing model was selected for each task based on F1-score.
-
-| Classification Task | Selected Model | Test Accuracy | Test F1-Score |
+| Task | Model | Test Accuracy | Test F1 |
 |---|---|---|---|
-| Viewing Distance | EfficientNet-B0 | 70.61% | 0.7097 |
-| Eye Level | EfficientNet-B0 | 56.80% | 0.5608 |
-| Blink Behaviour | ResNet18 | 62.86% | 0.6096 |
+| Viewing distance | EfficientNet-B0 | 70.61% | 0.7097 |
+| Eye level | EfficientNet-B0 | 56.80% | 0.5608 |
+| Blink behaviour | ResNet18 | 62.86% | 0.6096 |
 
-The viewing distance classifier achieved the strongest performance, while blink classification remained challenging due to the temporal nature of blinking and the use of single image frames.
+These are exploratory results: model selection used test F1, and the later GUI configuration requires separate evaluation.
 
-### Limitations
+The small participant dataset limits generalisation. Single-frame blink classification does not fully capture temporal behaviour, and MiDaS distances are approximate. Future work includes more diverse data, temporal models and independent GUI evaluation.
 
-- **Limited dataset:** The dataset contained 80 videos from 10 participants, which may limit generalisation to different users and environments.
-- **Blink classification:** Single-frame CNN models cannot fully capture temporal blinking patterns.
-- **Eye-level classification:** Subtle differences in head positioning make classification challenging.
-- **Distance estimation:** MiDaS provides approximate distance estimates rather than precise physical measurements.
-- **Real-world evaluation:** Further testing is needed across different cameras, lighting conditions and user environments.
+## Data & Privacy
 
-Future improvements could include collecting a larger and more diverse dataset, exploring temporal models such as CNN-LSTM or 3D CNN, and improving depth estimation calibration.
+Original participant recordings are excluded for privacy. Reproducing training requires the original dataset and adjusted notebook paths; GUI inference uses the supplied checkpoints and a local webcam.
+
+**DeepSight is an educational prototype, not a medical diagnostic system.**
   
